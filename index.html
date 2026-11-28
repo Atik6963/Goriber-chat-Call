@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Goriber Call</title>
-  <script src="https://jsdelivr.net"></script>
+  <title>Goriber Call — Fast P2P Voice</title>
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -80,10 +80,10 @@
       border-radius: 12px;
       margin-bottom: 10px;
       font-family: monospace;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       color: #60a5fa;
-      word-break: break-all;
+      letter-spacing: 0.5px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
@@ -178,7 +178,7 @@
       margin-bottom: 8px;
       font-size: 12px;
     }
-    .bubble { padding: 5px 9px; border-radius: 8px; background: #1b2438; align-self: flex-start; }
+    .bubble { padding: 5px 9px; border-radius: 8px; background: #1b2438; align-self: flex-start; word-break: break-word; }
     .bubble.mine { background: #1e3a8a; align-self: flex-end; }
     .chat-form { display: flex; gap: 6px; }
     .chat-form input { padding: 8px 10px; font-size: 12px; }
@@ -228,15 +228,16 @@
   <div class="topbar">
     <div class="pill">
       <span id="status-dot" class="dot"></span>
-      <span id="status-text">Starting...</span>
+      <span id="status-text">Connecting...</span>
     </div>
     <span id="net-badge" style="color:#94a3b8;font-weight:600;">16 kbps Opus</span>
   </div>
 
+  <!-- SCREEN 1: DIALER -->
   <div id="screen-dialer" class="screen active">
     <div class="header">
       <h1>Goriber Call</h1>
-      <p>Low-data P2P voice &amp; chat</p>
+      <p>Instant low-data P2P voice &amp; chat</p>
     </div>
 
     <div class="card">
@@ -247,21 +248,18 @@
     <div class="card">
       <div class="card-top">
         <span class="label">Your Call ID</span>
-        <div>
-          <button class="link-btn" onclick="connectPeer()" style="margin-right:10px;">Reconnect</button>
-          <button class="link-btn" onclick="changeId()">Customize ID</button>
-        </div>
+        <button class="link-btn" onclick="changeId()">Customize ID</button>
       </div>
-      <div class="id-box" id="my-id">Connecting...</div>
+      <div class="id-box" id="my-id">Loading...</div>
       <div class="grid-2">
-        <button id="btn-copy" class="btn" onclick="copyId()" disabled>Copy ID</button>
-        <button id="btn-share" class="btn btn-blue" onclick="shareLink()" disabled>Share Invite</button>
+        <button id="btn-copy" class="btn" onclick="copyId()">Copy ID</button>
+        <button id="btn-share" class="btn btn-blue" onclick="shareLink()">Share Invite</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-top"><span class="label">Call a Friend</span></div>
-      <input type="text" id="remote-id" placeholder="Paste friend's Call ID" style="margin-bottom:10px;" />
+      <input type="text" id="remote-id" placeholder="Enter friend's Call ID" style="margin-bottom:10px;" />
       <button id="btn-call" class="btn btn-green" onclick="startCall()" disabled>Voice Call</button>
 
       <div class="card-top" style="margin-top:12px;margin-bottom:0;"><span class="label">Data Quality</span></div>
@@ -283,6 +281,7 @@
     </div>
   </div>
 
+  <!-- SCREEN 2: INCOMING CALL -->
   <div id="screen-incoming" class="screen">
     <div class="hero" style="padding:36px 10px;">
       <div class="avatar">📲</div>
@@ -295,6 +294,7 @@
     </div>
   </div>
 
+  <!-- SCREEN 3: ACTIVE CALL -->
   <div id="screen-incall" class="screen">
     <div class="hero">
       <div class="avatar">🎙️</div>
