@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Goriber Call</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -83,6 +83,7 @@
       font-size: 15px;
       font-weight: 700;
       color: #60a5fa;
+      word-break: break-all;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
@@ -246,7 +247,10 @@
     <div class="card">
       <div class="card-top">
         <span class="label">Your Call ID</span>
-        <button class="link-btn" onclick="changeId()">Customize ID</button>
+        <div>
+          <button class="link-btn" onclick="connectPeer()" style="margin-right:10px;">Reconnect</button>
+          <button class="link-btn" onclick="changeId()">Customize ID</button>
+        </div>
       </div>
       <div class="id-box" id="my-id">Connecting...</div>
       <div class="grid-2">
@@ -307,9 +311,3 @@
         <span>⏸️</span>
         <span id="lbl-hold">Hold</span>
       </button>
-      <button id="tile-loud" class="tile on" onclick="toggleLoud()">
-        <span>🔊</span>
-        <span id="lbl-loud">Loud</span>
-      </button>
-    </div>
-
