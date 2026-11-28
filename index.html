@@ -1,117 +1,397 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instant Low-Data Voice Chat</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Goriber Call — Low-Data P2P Voice</title>
+  <script src="https://unpkg.com"></script>
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 20px; text-align: center; }
-    input, button { width: 100%; padding: 12px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
-    button { background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; }
-    button:disabled { background: #ccc; }
-    #status { margin-top: 15px; font-weight: bold; color: #333; }
-  </style>
-</head>
-<body>
-  <h2>Voice Chat</h2>
-  <p>Your ID: <strong id="my-id">Generating...</strong></p>
-  <button id="copy-btn" onclick="copyId()" disabled>Copy My ID</button>
-  
-  <hr style="margin: 20px 0;">
-  
-  <input type="text" id="peer-id" placeholder="Paste friend's ID here">
-  <button id="call-btn" onclick="startCall()" disabled>Call</button>
-  <button id="mute-btn" onclick="toggleMute()" disabled>Mute Mic</button>
-  
-  <div id="status">Allow microphone access to start.</div>
-  <audio id="remote-audio" autoplay></audio>
-
-  <script>
-    let localStream;
-    let currentCall;
-    let isMuted = false;
-
-    const audioConstraints = {
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true
-      },
-      video: false
-    };
-
-    const peer = new Peer({
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      }
-    });
-
-    navigator.mediaDevices.getUserMedia(audioConstraints)
-      .then(stream => {
-        localStream = stream;
-        document.getElementById('status').innerText = 'Ready to connect.';
-        document.getElementById('call-btn').disabled = false;
-        document.getElementById('mute-btn').disabled = false;
-      })
-      .catch(err => {
-        document.getElementById('status').innerText = 'Mic error: ' + err.message;
-      });
-
-    peer.on('open', id => {
-      document.getElementById('my-id').innerText = id;
-      document.getElementById('copy-btn').disabled = false;
-    });
-
-    peer.on('call', call => {
-      call.answer(localStream);
-      setupCallEvents(call);
-    });
-
-    function startCall() {
-      const remoteId = document.getElementById('peer-id').value.trim();
-      if (!remoteId) return alert('Enter a friend’s ID first.');
-      document.getElementById('status').innerText = 'Calling...';
-      const call = peer.call(remoteId, localStream);
-      setupCallEvents(call);
+    :root {
+      --bg: #080b12;
+      --card: #111827;
+      --surface: #182236;
+      --surface-hover: #1f2b44;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.25);
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
     }
 
-    function setupCallEvents(call) {
-      currentCall = call;
-      call.on('stream', remoteStream => {
-        document.getElementById('remote-audio').srcObject = remoteStream;
-        document.getElementById('status').innerText = 'Connected!';
-        limitBitrate(call.peerConnection);
-      });
-      call.on('close', () => {
-        document.getElementById('status').innerText = 'Call ended.';
-      });
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    function limitBitrate(pc) {
-      const sender = pc.getSenders().find(s => s.track && s.track.kind === 'audio');
-      if (!sender) return;
-      const params = sender.getParameters();
-      if (!params.encodings) params.encodings = [{}];
-      params.encodings.maxBitrate = 24000;
-      sender.setParameters(params).catch(() => {});
+    body {
+      background: radial-gradient(circle at 50% 0%, #162038 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
     }
 
-    function toggleMute() {
-      if (!localStream) return;
-      isMuted = !isMuted;
-      localStream.getAudioTracks().enabled = !isMuted;
-      document.getElementById('mute-btn').innerText = isMuted ? 'Unmute Mic' : 'Mute Mic';
+    .phone-shell {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
     }
 
-    function copyId() {
-      navigator.clipboard.writeText(document.getElementById('my-id').innerText);
-      alert('ID copied! Send it to your friend.');
+    /* Top Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 12px;
     }
-  </script>
-</body>
-</html>
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .status-dot.ready { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.error { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .net-tag {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Typography & Cards */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(8, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus { border-color: var(--blue); }
+
+    .id-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .id-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #60a5fa;
+      letter-spacing: 0.3px;
+    }
+
+    /* Buttons */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: #24314d;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { background: #2d3d5e; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary { background: var(--blue); }
+    .btn-primary:hover:not(:disabled) { background: #2563eb; }
+
+    .btn-call {
+      width: 100%;
+      background: var(--green);
+      color: #032216;
+      font-size: 15px;
+      padding: 14px;
+      box-shadow: 0 8px 20px var(--green-glow);
+    }
+    .btn-call:hover:not(:disabled) { background: #0ea572; }
+
+    .btn-end {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      font-size: 15px;
+      padding: 14px;
+    }
+    .btn-end:hover:not(:disabled) { background: #dc2626; }
+
+    /* Quality Selector */
+    .segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(8, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      margin-top: 8px;
+    }
+    .segment button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segment button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Screens */
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Call Screen Hero */
+    .hero {
+      text-align: center;
+      padding: 18px 8px 14px;
+    }
+
+    .avatar-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      margin: 0 auto 14px;
+      position: relative;
+    }
+
+    .ringing-anim {
+      animation: ripple 1.5s infinite;
+    }
+    @keyframes ripple {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .caller-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .call-state { font-size: 14px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+    /* Live Mic Visualizer Bar */
+    .mic-meter {
+      width: 120px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      margin: 10px auto 0;
+      overflow: hidden;
+    }
+    .mic-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.08s linear;
+    }
+
+    /* Active Call Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 12px;
+    }
+
+    .control-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 6px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .control-tile .icon { font-size: 20px; }
+    .control-tile.active-blue { background: #1d4ed8; border-color: #60a5fa; }
+    .control-tile.active-warn { background: #b45309; border-color: #fbbf24; }
+
+    .volume-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .volume-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* In-Call Quick Chat */
+    .chat-panel {
+      background: rgba(8, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .chat-messages {
+      max-height: 84px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .bubble {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      max-width: 85%;
+      align-self: flex-start;
+      word-break: break-word;
+    }
+    .bubble.mine {
+      background: #1e3a8a;
+      align-self: flex-end;
+    }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+    .chat-form input {
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    /* Call History */
+    .history-box {
+      max-height: 115px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(8, 11, 18, 0.55);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .history-meta { color: var(--muted); font-size: 11px; }
+    .redial-btn {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--green);
