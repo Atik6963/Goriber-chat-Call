@@ -3,461 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>Goriber Call — Low-Data P2P Voice</title>
+  <title>Goriber Call</title>
   <script src="https://unpkg.com"></script>
   <style>
-    :root {
-      --bg: #080b12;
-      --card: #111827;
-      --surface: #182236;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.25);
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 0%, #162038 0%, var(--bg) 70%);
-      color: var(--text);
+      background: #0b0f17;
+      color: #f8fafc;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 12px;
     }
-
-    .phone-shell {
+    .app {
       width: 100%;
       max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 32px;
+      background: #131a29;
+      border: 1px solid #26324b;
+      border-radius: 28px;
       padding: 20px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
-
-    .status-bar {
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 12px;
     }
-
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      gap: 6px;
+      background: #1b2438;
       padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: 99px;
       font-weight: 600;
-      color: var(--text);
     }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--amber);
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .status-dot.ready { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .status-dot.error { background: var(--red); box-shadow: 0 0 8px var(--red); }
-
-    .net-tag {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 11px;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-    .header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-    .header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
-
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .dot.error { background: #ef4444; }
+    .header { text-align: center; margin-bottom: 16px; }
+    .header h1 { font-size: 22px; font-weight: 800; }
+    .header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      background: #1b2438;
+      border: 1px solid #26324b;
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
     }
-
-    .card-header {
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
     }
-
-    .label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: #60a5fa;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 0;
-      cursor: pointer;
-    }
-
+    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+    .link-btn { background: none; border: none; color: #60a5fa; font-size: 11px; font-weight: 700; cursor: pointer; }
     input[type="text"] {
       width: 100%;
-      background: rgba(8, 11, 18, 0.65);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 14px;
+      background: #0d1320;
+      border: 1px solid #26324b;
+      color: #fff;
+      padding: 11px 12px;
+      border-radius: 12px;
       font-size: 14px;
       outline: none;
     }
-    input[type="text"]:focus { border-color: var(--blue); }
-
-    .id-display {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(8, 11, 18, 0.65);
-      border: 1px solid var(--border);
-      padding: 11px 14px;
-      border-radius: 14px;
+    input[type="text"]:focus { border-color: #3b82f6; }
+    .id-box {
+      background: #0d1320;
+      border: 1px solid #26324b;
+      padding: 10px 12px;
+      border-radius: 12px;
       margin-bottom: 10px;
-    }
-
-    .id-value {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: monospace;
       font-size: 15px;
       font-weight: 700;
       color: #60a5fa;
     }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
       border: none;
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      color: var(--text);
-      background: #24314d;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      color: #fff;
+      background: #27344f;
     }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--blue); }
-    .btn-call {
-      width: 100%;
-      background: var(--green);
-      color: #032216;
-      font-size: 15px;
-      padding: 14px;
-      box-shadow: 0 8px 20px var(--green-glow);
-    }
-    .btn-end {
-      width: 100%;
-      background: var(--red);
-      color: #fff;
-      font-size: 15px;
-      padding: 14px;
-    }
-
+    .btn-blue { background: #3b82f6; }
+    .btn-green { width: 100%; background: #10b981; color: #032216; font-size: 15px; padding: 14px; }
+    .btn-red { width: 100%; background: #ef4444; color: #fff; font-size: 15px; padding: 14px; }
     .segment {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: rgba(8, 11, 18, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: #0d1320;
+      border-radius: 10px;
       padding: 3px;
       margin-top: 8px;
     }
     .segment button {
       border: none;
       background: transparent;
-      color: var(--muted);
+      color: #94a3b8;
       font-size: 11px;
       font-weight: 700;
-      padding: 8px 4px;
-      border-radius: 9px;
+      padding: 7px 4px;
+      border-radius: 8px;
       cursor: pointer;
     }
-    .segment button.active {
-      background: var(--blue);
-      color: #fff;
-    }
-
+    .segment button.active { background: #3b82f6; color: #fff; }
     .screen { display: none; }
     .screen.active { display: block; }
-
-    .hero {
-      text-align: center;
-      padding: 18px 8px 14px;
-    }
-
-    .avatar-ring {
-      width: 88px;
-      height: 88px;
+    .hero { text-align: center; padding: 20px 8px; }
+    .avatar {
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       background: linear-gradient(135deg, #2563eb, #10b981);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 34px;
-      margin: 0 auto 14px;
+      font-size: 32px;
+      margin: 0 auto 12px;
     }
-
-    .ringing-anim {
-      animation: ripple 1.5s infinite;
-    }
-    @keyframes ripple {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-      70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-
-    .caller-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-    .call-state { font-size: 14px; font-weight: 700; color: var(--green); }
-
-    .mic-meter {
-      width: 120px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
-      margin: 10px auto 0;
-      overflow: hidden;
-    }
-    .mic-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      transition: width 0.08s linear;
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 18px 0 12px;
-    }
-
-    .control-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 6px;
-      color: var(--text);
+    .caller-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .call-timer { font-size: 14px; font-weight: 700; color: #10b981; }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 12px; }
+    .tile {
+      background: #1b2438;
+      border: 1px solid #26324b;
+      border-radius: 14px;
+      padding: 12px 6px;
+      color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .control-tile .icon { font-size: 20px; }
-    .control-tile.active-blue { background: #1d4ed8; border-color: #60a5fa; }
-    .control-tile.active-warn { background: #b45309; border-color: #fbbf24; }
-
-    .volume-bar {
+    .tile.on { background: #1d4ed8; border-color: #60a5fa; }
+    .tile.warn { background: #b45309; border-color: #fbbf24; }
+    .vol-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 14px;
+      background: #1b2438;
+      padding: 10px 12px;
+      border-radius: 12px;
       margin-bottom: 12px;
-      font-size: 13px;
     }
-    .volume-bar input[type="range"] {
-      flex: 1;
-      accent-color: var(--green);
-    }
-
-    .chat-panel {
-      background: rgba(8, 11, 18, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .vol-row input { flex: 1; accent-color: #10b981; }
+    .chat-box {
+      background: #0d1320;
+      border: 1px solid #26324b;
+      border-radius: 14px;
       padding: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .chat-messages {
-      max-height: 84px;
+    .chat-log {
+      max-height: 80px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       margin-bottom: 8px;
       font-size: 12px;
     }
-    .bubble {
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      max-width: 85%;
-      align-self: flex-start;
-      word-break: break-word;
-    }
-    .bubble.mine {
-      background: #1e3a8a;
-      align-self: flex-end;
-    }
-    .chat-form {
-      display: flex;
-      gap: 6px;
-    }
-    .chat-form input {
-      padding: 9px 11px;
-      font-size: 12px;
-    }
-
-    .history-box {
-      max-height: 115px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .history-row {
+    .bubble { padding: 5px 9px; border-radius: 8px; background: #1b2438; align-self: flex-start; }
+    .bubble.mine { background: #1e3a8a; align-self: flex-end; }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { padding: 8px 10px; font-size: 12px; }
+    .history-list { max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .hist-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(8, 11, 18, 0.55);
-      padding: 8px 11px;
-      border-radius: 12px;
+      background: #0d1320;
+      padding: 8px 10px;
+      border-radius: 10px;
       font-size: 12px;
     }
-    .history-meta { color: var(--muted); font-size: 11px; }
-    .redial-btn {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 5px 11px;
-      border-radius: 8px;
+    .hist-btn {
+      background: #10b981;
+      color: #032216;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
-
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
+      transform: translateX(-50%);
       background: #1e293b;
-      border: 1px solid var(--border);
+      border: 1px solid #334155;
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
+      padding: 9px 16px;
+      border-radius: 99px;
       font-size: 12px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 100;
+      transition: opacity 0.2s;
+      z-index: 99;
     }
-    .toast.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-<main class="phone-shell">
-  <div class="status-bar">
+<div class="app">
+  <div class="topbar">
     <div class="pill">
-      <span id="status-dot" class="status-dot"></span>
-      <span id="status-label">Initializing...</span>
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Starting...</span>
     </div>
-    <span id="bitrate-badge" class="net-tag">16 kbps Opus</span>
+    <span id="net-badge" style="color:#94a3b8;font-weight:600;">16 kbps Opus</span>
   </div>
 
-  <section id="screen-dialer" class="screen active">
+  <div id="screen-dialer" class="screen active">
     <div class="header">
+      <h1>Goriber Call</h1>
+      <p>Low-data P2P voice &amp; chat</p>
+    </div>
 
+    <div class="card">
+      <div class="card-top"><span class="label">Your Name</span></div>
+      <input type="text" id="my-name" placeholder="Enter your name (e.g. Atik)" maxlength="24" />
+    </div>
 
+    <div class="card">
+      <div class="card-top">
+        <span class="label">Your Call ID</span>
+        <button class="link-btn" onclick="changeId()">Customize ID</button>
+      </div>
+      <div class="id-box" id="my-id">Connecting...</div>
+      <div class="grid-2">
+        <button id="btn-copy" class="btn" onclick="copyId()" disabled>Copy ID</button>
+        <button id="btn-share" class="btn btn-blue" onclick="shareLink()" disabled>Share Invite</button>
+      </div>
+    </div>
 
+    <div class="card">
+      <div class="card-top"><span class="label">Call a Friend</span></div>
+      <input type="text" id="remote-id" placeholder="Paste friend's Call ID" style="margin-bottom:10px;" />
+      <button id="btn-call" class="btn btn-green" onclick="startCall()" disabled>Voice Call</button>
 
+      <div class="card-top" style="margin-top:12px;margin-bottom:0;"><span class="label">Data Quality</span></div>
+      <div class="segment">
+        <button id="q-low" class="active" onclick="setBitrate(16000, 'q-low')">2G/3G (16k)</button>
+        <button id="q-med" onclick="setBitrate(24000, 'q-med')">Normal (24k)</button>
+        <button id="q-hi" onclick="setBitrate(40000, 'q-hi')">Wi-Fi (40k)</button>
+      </div>
+    </div>
 
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-top">
+        <span class="label">Recent Calls</span>
+        <button class="link-btn" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="history-list" class="history-list">
+        <div style="font-size:12px;color:#94a3b8;">No recent calls yet.</div>
+      </div>
+    </div>
+  </div>
 
+  <div id="screen-incoming" class="screen">
+    <div class="hero" style="padding:36px 10px;">
+      <div class="avatar">📲</div>
+      <div id="in-name" class="caller-name">Incoming Call</div>
+      <div id="in-sub" class="call-timer">Ringing...</div>
+    </div>
+    <div class="grid-2" style="margin-top:20px;">
+      <button class="btn btn-red" onclick="declineCall()">Decline</button>
+      <button class="btn btn-green" onclick="acceptCall()">Answer</button>
+    </div>
+  </div>
 
+  <div id="screen-incall" class="screen">
+    <div class="hero">
+      <div class="avatar">🎙️</div>
+      <div id="peer-name" class="caller-name">Connecting...</div>
+      <div id="call-timer" class="call-timer">Ringing...</div>
+    </div>
 
+    <div class="controls">
+      <button id="tile-mute" class="tile" onclick="toggleMute()">
+        <span>🎤</span>
+        <span id="lbl-mute">Mute</span>
+      </button>
+      <button id="tile-hold" class="tile" onclick="toggleHold()">
+        <span>⏸️</span>
+        <span id="lbl-hold">Hold</span>
+      </button>
+      <button id="tile-loud" class="tile on" onclick="toggleLoud()">
+        <span>🔊</span>
+        <span id="lbl-loud">Loud</span>
+      </button>
+    </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      // API Key for the credential: 3d11baa3948e5e89f3f623100b10d30aaf6b
-
-// Calling the REST API to fetch the TURN Server Credentials
-const response =
-  await fetch("https://YOUR_APP.metered.live/api/v1/turn/credentials?apiKey=3d11baa3948e5e89f3f623100b10d30aaf6b");
-
-// Saving the response in the iceServers array
-const iceServers = await response.json();
-
-// Using the iceServers array in the RTCPeerConnection method
-var myPeerConnection = new RTCPeerConnection({
-  iceServers: iceServers,
-});
