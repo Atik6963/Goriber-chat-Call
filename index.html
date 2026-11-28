@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Goriber Call — Fast P2P Voice</title>
-  <script src="https://unpkg.com"></script>
+  <title>Goriber Call — Instant Wi-Fi Voice</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: #0b0f17;
+      background: #090d16;
       color: #f8fafc;
       min-height: 100vh;
       display: flex;
@@ -19,11 +18,11 @@
     .app {
       width: 100%;
       max-width: 400px;
-      background: #131a29;
-      border: 1px solid #26324b;
+      background: #111827;
+      border: 1px solid #1f2937;
       border-radius: 28px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
     .topbar {
       display: flex;
@@ -36,20 +35,20 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #1b2438;
+      background: #1f2937;
       padding: 6px 12px;
       border-radius: 99px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
     .dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
     .dot.error { background: #ef4444; }
     .header { text-align: center; margin-bottom: 16px; }
     .header h1 { font-size: 22px; font-weight: 800; }
-    .header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .header p { font-size: 12px; color: #9ca3af; margin-top: 2px; }
     .card {
-      background: #1b2438;
-      border: 1px solid #26324b;
+      background: #1f2937;
+      border: 1px solid #374151;
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
@@ -60,12 +59,12 @@
       align-items: center;
       margin-bottom: 8px;
     }
-    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #9ca3af; }
     .link-btn { background: none; border: none; color: #60a5fa; font-size: 11px; font-weight: 700; cursor: pointer; }
     input[type="text"] {
       width: 100%;
-      background: #0d1320;
-      border: 1px solid #26324b;
+      background: #0b101b;
+      border: 1px solid #374151;
       color: #fff;
       padding: 11px 12px;
       border-radius: 12px;
@@ -74,16 +73,17 @@
     }
     input[type="text"]:focus { border-color: #3b82f6; }
     .id-box {
-      background: #0d1320;
-      border: 1px solid #26324b;
+      background: #0b101b;
+      border: 1px solid #374151;
       padding: 10px 12px;
       border-radius: 12px;
       margin-bottom: 10px;
       font-family: monospace;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
-      color: #60a5fa;
-      letter-spacing: 0.5px;
+      color: #34d399;
+      letter-spacing: 1px;
+      text-align: center;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
@@ -94,16 +94,16 @@
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      background: #27344f;
+      background: #374151;
     }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-blue { background: #3b82f6; }
-    .btn-green { width: 100%; background: #10b981; color: #032216; font-size: 15px; padding: 14px; }
-    .btn-red { width: 100%; background: #ef4444; color: #fff; font-size: 15px; padding: 14px; }
+    .btn-blue { background: #2563eb; }
+    .btn-green { width: 100%; background: #10b981; color: #022c22; font-size: 15px; padding: 14px; font-weight: 800; }
+    .btn-red { width: 100%; background: #ef4444; color: #fff; font-size: 15px; padding: 14px; font-weight: 800; }
     .segment {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: #0d1320;
+      background: #0b101b;
       border-radius: 10px;
       padding: 3px;
       margin-top: 8px;
@@ -111,14 +111,14 @@
     .segment button {
       border: none;
       background: transparent;
-      color: #94a3b8;
+      color: #9ca3af;
       font-size: 11px;
       font-weight: 700;
       padding: 7px 4px;
       border-radius: 8px;
       cursor: pointer;
     }
-    .segment button.active { background: #3b82f6; color: #fff; }
+    .segment button.active { background: #2563eb; color: #fff; }
     .screen { display: none; }
     .screen.active { display: block; }
     .hero { text-align: center; padding: 20px 8px; }
@@ -137,8 +137,8 @@
     .call-timer { font-size: 14px; font-weight: 700; color: #10b981; }
     .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 12px; }
     .tile {
-      background: #1b2438;
-      border: 1px solid #26324b;
+      background: #1f2937;
+      border: 1px solid #374151;
       border-radius: 14px;
       padding: 12px 6px;
       color: #fff;
@@ -156,15 +156,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #1b2438;
+      background: #1f2937;
       padding: 10px 12px;
       border-radius: 12px;
       margin-bottom: 12px;
     }
     .vol-row input { flex: 1; accent-color: #10b981; }
     .chat-box {
-      background: #0d1320;
-      border: 1px solid #26324b;
+      background: #0b101b;
+      border: 1px solid #374151;
       border-radius: 14px;
       padding: 10px;
       margin-bottom: 12px;
@@ -178,7 +178,7 @@
       margin-bottom: 8px;
       font-size: 12px;
     }
-    .bubble { padding: 5px 9px; border-radius: 8px; background: #1b2438; align-self: flex-start; word-break: break-word; }
+    .bubble { padding: 5px 9px; border-radius: 8px; background: #1f2937; align-self: flex-start; word-break: break-word; }
     .bubble.mine { background: #1e3a8a; align-self: flex-end; }
     .chat-form { display: flex; gap: 6px; }
     .chat-form input { padding: 8px 10px; font-size: 12px; }
@@ -187,19 +187,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0d1320;
+      background: #0b101b;
       padding: 8px 10px;
       border-radius: 10px;
       font-size: 12px;
     }
     .hist-btn {
       background: #10b981;
-      color: #032216;
+      color: #022c22;
       border: none;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
     .toast {
@@ -208,12 +208,12 @@
       left: 50%;
       transform: translateX(-50%);
       background: #1e293b;
-      border: 1px solid #334155;
+      border: 1px solid #475569;
       color: #fff;
       padding: 9px 16px;
       border-radius: 99px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
@@ -230,14 +230,13 @@
       <span id="status-dot" class="dot"></span>
       <span id="status-text">Connecting...</span>
     </div>
-    <span id="net-badge" style="color:#94a3b8;font-weight:600;">16 kbps Opus</span>
+    <span id="net-badge" style="color:#9ca3af;font-weight:700;">Wi-Fi Ultra-Fast</span>
   </div>
 
-  <!-- SCREEN 1: DIALER -->
   <div id="screen-dialer" class="screen active">
     <div class="header">
       <h1>Goriber Call</h1>
-      <p>Instant low-data P2P voice &amp; chat</p>
+      <p>Zero-lag Wi-Fi &amp; data P2P voice</p>
     </div>
 
     <div class="card">
@@ -250,23 +249,23 @@
         <span class="label">Your Call ID</span>
         <button class="link-btn" onclick="changeId()">Customize ID</button>
       </div>
-      <div class="id-box" id="my-id">Loading...</div>
+      <div class="id-box" id="my-id">------</div>
       <div class="grid-2">
-        <button id="btn-copy" class="btn" onclick="copyId()">Copy ID</button>
-        <button id="btn-share" class="btn btn-blue" onclick="shareLink()">Share Invite</button>
+        <button class="btn" onclick="copyId()">Copy ID</button>
+        <button class="btn btn-blue" onclick="shareLink()">Share Invite</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-top"><span class="label">Call a Friend</span></div>
       <input type="text" id="remote-id" placeholder="Enter friend's Call ID" style="margin-bottom:10px;" />
-      <button id="btn-call" class="btn btn-green" onclick="startCall()" disabled>Voice Call</button>
+      <button id="btn-call" class="btn btn-green" onclick="startCall()" disabled>Instant Voice Call</button>
 
-      <div class="card-top" style="margin-top:12px;margin-bottom:0;"><span class="label">Data Quality</span></div>
+      <div class="card-top" style="margin-top:12px;margin-bottom:0;"><span class="label">Audio Bitrate</span></div>
       <div class="segment">
-        <button id="q-low" class="active" onclick="setBitrate(16000, 'q-low')">2G/3G (16k)</button>
-        <button id="q-med" onclick="setBitrate(24000, 'q-med')">Normal (24k)</button>
-        <button id="q-hi" onclick="setBitrate(40000, 'q-hi')">Wi-Fi (40k)</button>
+        <button id="q-low" onclick="setBitrate(16000, 'q-low')">Slow Data (16k)</button>
+        <button id="q-med" onclick="setBitrate(32000, 'q-med')">Balanced (32k)</button>
+        <button id="q-hi" class="active" onclick="setBitrate(64000, 'q-hi')">Wi-Fi HD (64k)</button>
       </div>
     </div>
 
@@ -276,12 +275,11 @@
         <button class="link-btn" onclick="clearHistory()">Clear</button>
       </div>
       <div id="history-list" class="history-list">
-        <div style="font-size:12px;color:#94a3b8;">No recent calls yet.</div>
+        <div style="font-size:12px;color:#9ca3af;">No recent calls yet.</div>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 2: INCOMING CALL -->
   <div id="screen-incoming" class="screen">
     <div class="hero" style="padding:36px 10px;">
       <div class="avatar">📲</div>
@@ -294,12 +292,11 @@
     </div>
   </div>
 
-  <!-- SCREEN 3: ACTIVE CALL -->
   <div id="screen-incall" class="screen">
     <div class="hero">
       <div class="avatar">🎙️</div>
       <div id="peer-name" class="caller-name">Connecting...</div>
-      <div id="call-timer" class="call-timer">Ringing...</div>
+      <div id="call-timer" class="call-timer">Dialing...</div>
     </div>
 
     <div class="controls">
@@ -310,4 +307,8 @@
       <button id="tile-hold" class="tile" onclick="toggleHold()">
         <span>⏸️</span>
         <span id="lbl-hold">Hold</span>
+      </button>
+      <button id="tile-loud" class="tile on" onclick="toggleLoud()">
+        <span>🔊</span>
+        <span id="lbl-loud">Loud</span>
       </button>
