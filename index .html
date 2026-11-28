@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instant Low-Data Voice Chat</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 20px; text-align: center; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:disabled { background: #ccc; }
+    #status { margin-top: 15px; font-weight: bold; color: #333; }
+  </style>
+</head>
+<body>
+  <h2>Voice Chat</h2>
+  <p>Your ID: <strong id="my-id">Generating...</strong></p>
+  <button id="copy-btn" onclick="copyId()" disabled>Copy My ID</button>
+  
+  <hr style="margin: 20px 0;">
+  
+  <input type="text" id="peer-id" placeholder="Paste friend's ID here">
+  <button id="call-btn" onclick="startCall()" disabled>Call</button>
+  <button id="mute-btn" onclick="toggleMute()" disabled>Mute Mic</button>
+  
+  <div id="status">Allow microphone access to start.</div>
+  <audio id="remote-audio" autoplay></audio>
+
+  <script>
+    let localStream;
+    let currentCall;
+    let isMuted = false;
+
+    const audioConstraints = {
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      },
+      video: false
+    };
+
+    const peer = new Peer({
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+
+    navigator.mediaDevices.getUserMedia(audioConstraints)
+      .then(stream => {
+        localStream = stream;
+        document.getElementById('status').innerText = 'Ready to connect.';
+        document.getElementById('call-btn').disabled = false;
+        document.getElementById('mute-btn').disabled = false;
+      })
+      .catch(err => {
+        document.getElementById('status').innerText = 'Mic error: ' + err.message;
+      });
+
+    peer.on('open', id => {
+      document.getElementById('my-id').innerText = id;
+      document.getElementById('copy-btn').disabled = false;
+    });
+
+    peer.on('call', call => {
+      call.answer(localStream);
+      setupCallEvents(call);
+    });
+
+    function startCall() {
+      const remoteId = document.getElementById('peer-id').value.trim();
+      if (!remoteId) return alert('Enter a friend’s ID first.');
+      document.getElementById('status').innerText = 'Calling...';
+      const call = peer.call(remoteId, localStream);
+      setupCallEvents(call);
+    }
+
+    function setupCallEvents(call) {
+      currentCall = call;
+      call.on('stream', remoteStream => {
+        document.getElementById('remote-audio').srcObject = remoteStream;
+        document.getElementById('status').innerText = 'Connected!';
+        limitBitrate(call.peerConnection);
+      });
+      call.on('close', () => {
+        document.getElementById('status').innerText = 'Call ended.';
+      });
+    }
+
+    function limitBitrate(pc) {
+      const sender = pc.getSenders().find(s => s.track && s.track.kind === 'audio');
+      if (!sender) return;
+      const params = sender.getParameters();
+      if (!params.encodings) params.encodings = [{}];
+      params.encodings.maxBitrate = 24000;
+      sender.setParameters(params).catch(() => {});
+    }
+
+    function toggleMute() {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().enabled = !isMuted;
+      document.getElementById('mute-btn').innerText = isMuted ? 'Unmute Mic' : 'Mute Mic';
+    }
+
+    function copyId() {
+      navigator.clipboard.writeText(document.getElementById('my-id').innerText);
+      alert('ID copied! Send it to your friend.');
+    }
+  </script>
+</body>
+</html>
